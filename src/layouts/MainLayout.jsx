@@ -1,25 +1,54 @@
-import React, { useState } from "react";
-import { Box, CssBaseline } from "@mui/material";
-import Navbar from "../components/Navbar";
-import Sidebar from "../components/Sidebar";
+import React from "react";
+import { Box, Container } from "@mui/material";
 import { Outlet } from "react-router-dom";
+import Navbar from "../components/Navbar";
 
-const drawerWidth = 240;
+const glowStyles = {
+  borderRadius: "50%",
+  filter: "blur(24px)",
+  pointerEvents: "none",
+  position: "absolute",
+};
 
-const MainLayout = () => {
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  const handleDrawerToggle = () => setMobileOpen(!mobileOpen);
-
+const MainLayout = ({ colorMode, onToggleColorMode }) => {
   return (
-    <Box sx={{ display: "flex" }}>
-      <CssBaseline />
-      <Navbar onDrawerToggle={handleDrawerToggle} />
-      <Sidebar mobileOpen={mobileOpen} onDrawerToggle={handleDrawerToggle} />
+    <Box sx={{ minHeight: "100vh", position: "relative" }}>
+      <Box
+        sx={{
+          ...glowStyles,
+          background: "rgba(15, 118, 110, 0.18)",
+          height: 220,
+          right: { md: 80, xs: -40 },
+          top: 140,
+          width: 220,
+        }}
+      />
+      <Box
+        sx={{
+          ...glowStyles,
+          background: "rgba(234, 88, 12, 0.16)",
+          bottom: 160,
+          height: 260,
+          left: { md: 60, xs: -60 },
+          width: 260,
+        }}
+      />
 
-      <Box component="main" sx={{ flexGrow: 1, p: 3, width: { sm: `calc(100% - ${drawerWidth}px)` }, mt: 8 }}>
+      <Navbar
+        colorMode={colorMode}
+        onToggleColorMode={onToggleColorMode}
+      />
+
+      <Container
+        maxWidth="xl"
+        sx={{
+          pb: { md: 8, xs: 5 },
+          position: "relative",
+          pt: { md: 16, xs: 13 },
+        }}
+      >
         <Outlet />
-      </Box>
+      </Container>
     </Box>
   );
 };

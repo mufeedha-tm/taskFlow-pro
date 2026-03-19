@@ -1,10 +1,23 @@
 import React from "react";
-import { Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, Box } from "@mui/material";
+import {
+  Box,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
+import { FolderOpenRounded } from "@mui/icons-material";
+import { alpha, useTheme } from "@mui/material/styles";
 import { Formik } from "formik";
 import * as Yup from "yup";
 import { createProject, updateProject } from "../services/projectService";
 
 const ProjectForm = ({ project, onClose }) => {
+  const theme = useTheme();
   const isEdit = Boolean(project);
 
   const validationSchema = Yup.object({
@@ -13,24 +26,86 @@ const ProjectForm = ({ project, onClose }) => {
   });
 
   const handleSubmit = (values) => {
-    isEdit ? updateProject(project.id, values) : createProject(values);
+    if (isEdit) {
+      updateProject(project.id, values);
+    } else {
+      createProject(values);
+    }
+
     onClose();
   };
 
   return (
-    <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
-      <Box sx={{ p: 1 }}>
-        <DialogTitle>{isEdit ? "Edit Project" : "Add Project"}</DialogTitle>
-        <Formik initialValues={{ name: project?.name || "", description: project?.description || "" }} validationSchema={validationSchema} onSubmit={handleSubmit}>
-          {({ handleSubmit, handleChange, values, errors, touched }) => (
+    <Dialog fullWidth maxWidth="sm" onClose={onClose} open>
+      <Box sx={{ p: { sm: 2, xs: 1 } }}>
+        <DialogTitle sx={{ px: { sm: 2, xs: 1.5 } }}>
+          <Stack alignItems="center" direction="row" spacing={1.5}>
+            <Box
+              sx={{
+                alignItems: "center",
+                backgroundColor: alpha(theme.palette.primary.main, 0.12),
+                borderRadius: 3,
+                color: theme.palette.primary.main,
+                display: "grid",
+                height: 46,
+                placeItems: "center",
+                width: 46,
+              }}
+            >
+              <FolderOpenRounded />
+            </Box>
+            <Box>
+              <Typography variant="h5">
+                {isEdit ? "Refine Project" : "Create Project"}
+              </Typography>
+              <Typography color="text.secondary" variant="body2">
+                Shape the workspace with a clear title and goal-focused summary.
+              </Typography>
+            </Box>
+          </Stack>
+        </DialogTitle>
+
+        <Formik
+          initialValues={{
+            description: project?.description || "",
+            name: project?.name || "",
+          }}
+          onSubmit={handleSubmit}
+          validationSchema={validationSchema}
+        >
+          {({ errors, handleChange, handleSubmit, touched, values }) => (
             <form onSubmit={handleSubmit}>
-              <DialogContent>
-                <TextField fullWidth label="Project Name" name="name" value={values.name} onChange={handleChange} error={touched.name && Boolean(errors.name)} helperText={touched.name && errors.name} margin="normal" />
-                <TextField fullWidth label="Description" name="description" value={values.description} onChange={handleChange} error={touched.description && Boolean(errors.description)} helperText={touched.description && errors.description} margin="normal" multiline rows={4} />
+              <DialogContent sx={{ px: { sm: 2, xs: 1.5 } }}>
+                <TextField
+                  error={touched.name && Boolean(errors.name)}
+                  fullWidth
+                  helperText={touched.name && errors.name}
+                  label="Project Name"
+                  margin="normal"
+                  name="name"
+                  onChange={handleChange}
+                  value={values.name}
+                />
+                <TextField
+                  error={touched.description && Boolean(errors.description)}
+                  fullWidth
+                  helperText={touched.description && errors.description}
+                  label="Description"
+                  margin="normal"
+                  multiline
+                  name="description"
+                  onChange={handleChange}
+                  rows={5}
+                  value={values.description}
+                />
               </DialogContent>
-              <DialogActions>
-                <Button onClick={onClose} variant="outlined">Cancel</Button>
-                <Button type="submit" variant="contained">{isEdit ? "Update" : "Create"}</Button>
+              <DialogActions sx={{ px: { sm: 2, xs: 1.5 } }}>
+                <Button onClick={onClose} variant="outlined">
+                  Cancel
+                </Button>
+                <Button type="submit" variant="contained">
+                  {isEdit ? "Save Changes" : "Create Project"}
+                </Button>
               </DialogActions>
             </form>
           )}

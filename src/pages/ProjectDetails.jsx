@@ -1,57 +1,275 @@
-import React, { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
-import { Box, Typography, Paper, IconButton, Grid, Button, Checkbox } from "@mui/material";
-import { Edit, Delete } from "@mui/icons-material";
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  Box,
+  Button,
+  Checkbox,
+  Chip,
+  IconButton,
+  LinearProgress,
+  Paper,
+  Stack,
+  Typography,
+} from "@mui/material";
+import {
+  AddRounded,
+  CheckCircleRounded,
+  DeleteOutlineRounded,
+  EditRounded,
+  FolderOpenRounded,
+  RadioButtonUncheckedRounded,
+} from "@mui/icons-material";
+import { alpha, useTheme } from "@mui/material/styles";
 import { motion } from "framer-motion";
-import { getProjectById, deleteTask, toggleTaskCompleted } from "../services/projectService";
+import { useParams } from "react-router-dom";
+import PageTransition from "../components/PageTransition";
 import TaskForm from "../components/TaskForm";
+import {
+  deleteTask,
+  getProjectById,
+  toggleTaskCompleted,
+} from "../services/projectService";
 
 const ProjectDetails = () => {
+  const theme = useTheme();
   const { id } = useParams();
   const [project, setProject] = useState(null);
   const [openTaskForm, setOpenTaskForm] = useState(false);
   const [selectedTask, setSelectedTask] = useState(null);
 
-  const fetchProject = () => setProject(getProjectById(id));
-  useEffect(() => fetchProject(), [id]);
+  const fetchProject = () => {
+    setProject(getProjectById(id));
+  };
 
-  const handleAddTask = () => { setSelectedTask(null); setOpenTaskForm(true); };
-  const handleEditTask = (task) => { setSelectedTask(task); setOpenTaskForm(true); };
-  const handleDeleteTask = (taskId) => { if(window.confirm("Delete this task?")) { deleteTask(id, taskId); fetchProject(); } };
-  const handleTaskFormClose = () => { setOpenTaskForm(false); setSelectedTask(null); fetchProject(); };
-  const handleToggleCompleted = (taskId) => { toggleTaskCompleted(id, taskId); fetchProject(); };
+  useEffect(() => {
+    fetchProject();
+  }, [id]);
 
-  if (!project) return <Typography>Loading...</Typography>;
+  const stats = useMemo(() => {
+    if (!project) {
+      return { completionRate: 0, completed: 0, tasks: 0 };
+    }
+
+    const completed = project.tasks.filter((task) => task.completed).length;
+
+    return {
+      completed,
+      completionRate: project.tasks.length
+        ? Math.round((completed / project.tasks.length) * 100)
+        : 0,
+      tasks: project.tasks.length,
+    };
+  }, [project]);
+
+  const handleAddTask = () => {
+    setSelectedTask(null);
+    setOpenTaskForm(true);
+  };
+
+  const handleEditTask = (task) => {
+    setSelectedTask(task);
+    setOpenTaskForm(true);
+  };
+
+  const handleDeleteTask = (taskId) => {
+    if (window.confirm("Delete this task?")) {
+      deleteTask(id, taskId);
+      fetchProject();
+    }
+  };
+
+  const handleToggleCompleted = (taskId) => {
+    toggleTaskCompleted(id, taskId);
+    fetchProject();
+  };
+
+  const handleTaskFormClose = () => {
+    setOpenTaskForm(false);
+    setSelectedTask(null);
+    fetchProject();
+  };
+
+  if (!project) {
+    return (
+      <PageTransition>
+        <Paper sx={{ p: 4 }}>
+          <Typography variant="h4">Project not found</Typography>
+          <Typography color="text.secondary" sx={{ mt: 1.2 }}>
+            The selected project could not be loaded from local storage.
+          </Typography>
+        </Paper>
+      </PageTransition>
+    );
+  }
 
   return (
-    <Box>
-      <Typography variant="h4" mb={2}>{project.name}</Typography>
-      <Typography variant="body1" mb={3}>{project.description}</Typography>
-      <Box display="flex" justifyContent="space-between" mb={2}>
-        <Typography variant="h5">Tasks</Typography>
-        <Button variant="contained" onClick={handleAddTask}>Add Task</Button>
-      </Box>
-      <Grid container spacing={2}>
-        {project.tasks.map((task) => (
-          <Grid item xs={12} sm={6} md={4} key={task.id}>
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
-              <Paper sx={{ p: 3, position: "relative", borderRadius: 3, background: task.completed ? "linear-gradient(135deg, #10b981 0%, #3b82f6 100%)" : "linear-gradient(135deg, #4f46e5 0%, #f43f5e 100%)", color: "#fff", cursor: "pointer", '&:hover': { boxShadow: 6 } }}>
-                <Box display="flex" alignItems="center" justifyContent="space-between">
-                  <Typography variant="h6">{task.title}</Typography>
-                  <Checkbox checked={task.completed} onChange={() => handleToggleCompleted(task.id)} sx={{ color: "#fff" }} />
-                </Box>
-                <Typography variant="body2" sx={{ mt: 1 }}>{task.description}</Typography>
-                <Box position="absolute" top={8} right={8}>
-                  <IconButton onClick={() => handleEditTask(task)} size="small" sx={{ color: "#fff" }}><Edit fontSize="small" /></IconButton>
-                  <IconButton onClick={() => handleDeleteTask(task.id)} size="small" sx={{ color: "#fff" }}><Delete fontSize="small" /></IconButton>
-                </Box>
-              </Paper>
-            </motion.div>
-          </Grid>
-        ))}
-      </Grid>
-      {openTaskForm && <TaskForm projectId={id} task={selectedTask} onClose={handleTaskFormClose} />}
-    </Box>
+    <PageTransition>
+      <Stack spacing={3}>
+        <Paper sx={{ overflow: "hidden", p: { md: 4, xs: 3 }, position: "relative" }}>
+          <Box
+            sx={{
+              background:
+                "linear-gradient(135deg, rgba(15,118,110,0.18), rgba(234,88,12,0.16))",
+              borderRadius: "50%",
+              height: 250,
+              position: "absolute",
+              right: -40,
+              top: -100,
+              width: 250,
+            }}
+          />
+          <Stack
+            direction={{ md: "row", xs: "column" }}
+            spacing={3}
+            sx={{ position: "relative", zIndex: 1 }}
+          >
+            <Stack spacing={1.8} sx={{ flex: 1 }}>
+              <Chip
+                icon={<FolderOpenRounded />}
+                label="Project detail view"
+                sx={{ alignSelf: "flex-start" }}
+              />
+              <Typography variant="h2">{project.name}</Typography>
+              <Typography color="text.secondary" sx={{ maxWidth: 720 }}>
+                {project.description}
+              </Typography>
+              <Button
+                onClick={handleAddTask}
+                startIcon={<AddRounded />}
+                sx={{ alignSelf: "flex-start" }}
+                variant="contained"
+              >
+                Add Task
+              </Button>
+            </Stack>
+
+            <Paper
+              sx={{
+                backgroundColor: alpha(theme.palette.background.default, 0.44),
+                minWidth: { md: 320 },
+                p: 3,
+              }}
+            >
+              <Stack spacing={1.6}>
+                <Typography variant="h5">Delivery Status</Typography>
+                <Typography color="text.secondary">
+                  {stats.completed} of {stats.tasks} tasks are completed.
+                </Typography>
+                <LinearProgress
+                  sx={{ borderRadius: 999, height: 10 }}
+                  value={stats.completionRate}
+                  variant="determinate"
+                />
+                <Typography variant="h4">{stats.completionRate}% progress</Typography>
+              </Stack>
+            </Paper>
+          </Stack>
+        </Paper>
+
+        <Box
+          sx={{
+            display: "grid",
+            gap: 2,
+            gridTemplateColumns: {
+              lg: "repeat(3, minmax(0, 1fr))",
+              sm: "repeat(2, minmax(0, 1fr))",
+              xs: "1fr",
+            },
+          }}
+        >
+          {project.tasks.length ? (
+            project.tasks.map((task, index) => (
+              <motion.div
+                animate={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 24 }}
+                key={task.id}
+                transition={{ delay: index * 0.06, duration: 0.38 }}
+              >
+                <Paper sx={{ height: "100%", overflow: "hidden", p: 0 }}>
+                  <Box
+                    sx={{
+                      background: task.completed
+                        ? "linear-gradient(135deg, rgba(15,118,110,0.96), rgba(45,212,191,0.78))"
+                        : "linear-gradient(135deg, rgba(14,165,233,0.92), rgba(234,88,12,0.88))",
+                      color: "#fff",
+                      p: 2.2,
+                    }}
+                  >
+                    <Stack direction="row" justifyContent="space-between" spacing={1}>
+                      <Box>
+                        <Typography variant="h5">{task.title}</Typography>
+                        <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
+                          <Chip
+                            icon={
+                              task.completed ? (
+                                <CheckCircleRounded />
+                              ) : (
+                                <RadioButtonUncheckedRounded />
+                              )
+                            }
+                            label={task.completed ? "Completed" : "In Progress"}
+                            size="small"
+                            sx={{
+                              backgroundColor: "rgba(255,255,255,0.16)",
+                              color: "#fff",
+                            }}
+                          />
+                        </Stack>
+                      </Box>
+                      <Checkbox
+                        checked={task.completed}
+                        onChange={() => handleToggleCompleted(task.id)}
+                        sx={{
+                          color: "#fff",
+                          "&.Mui-checked": {
+                            color: "#fff",
+                          },
+                        }}
+                      />
+                    </Stack>
+                  </Box>
+
+                  <Stack spacing={2} sx={{ p: 2.2 }}>
+                    <Typography color="text.secondary" variant="body2">
+                      {task.description}
+                    </Typography>
+                    <Stack direction="row" justifyContent="space-between" spacing={1}>
+                      <Button
+                        onClick={() => handleEditTask(task)}
+                        startIcon={<EditRounded />}
+                        variant="outlined"
+                      >
+                        Edit
+                      </Button>
+                      <IconButton onClick={() => handleDeleteTask(task.id)}>
+                        <DeleteOutlineRounded />
+                      </IconButton>
+                    </Stack>
+                  </Stack>
+                </Paper>
+              </motion.div>
+            ))
+          ) : (
+            <Paper sx={{ gridColumn: "1 / -1", p: 4 }}>
+              <Typography variant="h4">No tasks yet</Typography>
+              <Typography color="text.secondary" sx={{ mt: 1 }}>
+                Add the first task to begin tracking delivery inside this project.
+              </Typography>
+              <Button onClick={handleAddTask} sx={{ mt: 2 }} variant="contained">
+                Add first task
+              </Button>
+            </Paper>
+          )}
+        </Box>
+
+        {openTaskForm ? (
+          <TaskForm
+            onClose={handleTaskFormClose}
+            projectId={id}
+            task={selectedTask}
+          />
+        ) : null}
+      </Stack>
+    </PageTransition>
   );
 };
 

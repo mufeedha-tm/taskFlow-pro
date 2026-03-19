@@ -1,14 +1,21 @@
 import React, { useRef, useState } from "react";
 import {
+  Alert,
   Box,
   Button,
   Container,
-  TextField,
-  Typography,
   Paper,
   Snackbar,
-  Alert,
+  Stack,
+  TextField,
+  Typography,
 } from "@mui/material";
+import {
+  AlternateEmailRounded,
+  CallRounded,
+  SupportAgentRounded,
+} from "@mui/icons-material";
+import { alpha, useTheme } from "@mui/material/styles";
 import { Formik } from "formik";
 import * as Yup from "yup";
 import { motion } from "framer-motion";
@@ -16,15 +23,38 @@ import emailjs from "@emailjs/browser";
 import PageTransition from "../components/PageTransition";
 
 const validationSchema = Yup.object({
-  name: Yup.string().min(3, "Minimum 3 characters").required("Name is required"),
   email: Yup.string().email("Invalid email").required("Email is required"),
   message: Yup.string().min(10, "Minimum 10 characters").required("Message is required"),
+  name: Yup.string().min(3, "Minimum 3 characters").required("Name is required"),
 });
 
+const contactCards = [
+  {
+    icon: <SupportAgentRounded />,
+    text: "Priority design and workflow support for your workspace.",
+    title: "Strategy Support",
+  },
+  {
+    icon: <AlternateEmailRounded />,
+    text: "hello@taskflowpro.dev",
+    title: "Email Channel",
+  },
+  {
+    icon: <CallRounded />,
+    text: "+91 98765 43210",
+    title: "Call Window",
+  },
+];
+
 const Contact = () => {
-  const formRef = useRef();
+  const theme = useTheme();
+  const formRef = useRef(null);
   const [loading, setLoading] = useState(false);
-  const [toast, setToast] = useState({ open: false, message: "", severity: "success" });
+  const [toast, setToast] = useState({
+    message: "",
+    open: false,
+    severity: "success",
+  });
 
   const handleSubmit = (values, { resetForm }) => {
     setLoading(true);
@@ -38,11 +68,19 @@ const Contact = () => {
       )
       .then(
         () => {
-          setToast({ open: true, message: "Message sent successfully!", severity: "success" });
+          setToast({
+            message: "Message sent successfully!",
+            open: true,
+            severity: "success",
+          });
           resetForm();
         },
         () => {
-          setToast({ open: true, message: "Failed to send message.", severity: "error" });
+          setToast({
+            message: "Failed to send message.",
+            open: true,
+            severity: "error",
+          });
         }
       )
       .finally(() => setLoading(false));
@@ -50,79 +88,127 @@ const Contact = () => {
 
   return (
     <PageTransition>
-      <Container maxWidth="sm">
-        <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }}>
-          <Paper elevation={4} sx={{ p: 4, mt: 6 }}>
-            <Typography variant="h4" gutterBottom>
-              Contact Us
-            </Typography>
-            <Typography color="text.secondary" mb={3}>
-              Have a question or feedback? We'd love to hear from you.
-            </Typography>
-
-            <Formik
-              initialValues={{ name: "", email: "", message: "" }}
-              validationSchema={validationSchema}
-              onSubmit={handleSubmit}
+      <Container disableGutters maxWidth="lg">
+        <Paper sx={{ overflow: "hidden", p: 0 }}>
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { md: "0.9fr 1.1fr", xs: "1fr" },
+            }}
+          >
+            <Box
+              sx={{
+                background:
+                  "linear-gradient(160deg, rgba(15,118,110,0.98), rgba(234,88,12,0.88))",
+                color: "#fff",
+                p: { md: 4.5, xs: 3 },
+              }}
             >
-              {({ handleSubmit, handleChange, values, errors, touched }) => (
-                <form ref={formRef} onSubmit={handleSubmit}>
-                  <TextField
-                    fullWidth
-                    label="Your Name"
-                    name="name"
-                    margin="normal"
-                    value={values.name}
-                    onChange={handleChange}
-                    error={touched.name && Boolean(errors.name)}
-                    helperText={touched.name && errors.name}
-                  />
+              <motion.div
+                animate={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 20 }}
+                transition={{ duration: 0.45 }}
+              >
+                <Stack spacing={2.2}>
+                  <Typography variant="h2">Let&apos;s shape something standout.</Typography>
+                  <Typography sx={{ color: "rgba(255,255,255,0.84)" }}>
+                    Reach out for support, collaboration, or product feedback. The
+                    contact experience now matches the rest of the upgraded visual system.
+                  </Typography>
+                  {contactCards.map((item) => (
+                    <Box
+                      key={item.title}
+                      sx={{
+                        backgroundColor: "rgba(255,255,255,0.1)",
+                        border: "1px solid rgba(255,255,255,0.12)",
+                        borderRadius: 4,
+                        p: 2,
+                      }}
+                    >
+                      <Stack alignItems="center" direction="row" spacing={1.5}>
+                        {item.icon}
+                        <Box>
+                          <Typography variant="h6">{item.title}</Typography>
+                          <Typography sx={{ color: "rgba(255,255,255,0.8)" }} variant="body2">
+                            {item.text}
+                          </Typography>
+                        </Box>
+                      </Stack>
+                    </Box>
+                  ))}
+                </Stack>
+              </motion.div>
+            </Box>
 
-                  <TextField
-                    fullWidth
-                    label="Email Address"
-                    name="email"
-                    margin="normal"
-                    value={values.email}
-                    onChange={handleChange}
-                    error={touched.email && Boolean(errors.email)}
-                    helperText={touched.email && errors.email}
-                  />
+            <Box sx={{ p: { md: 4.5, xs: 3 } }}>
+              <Typography variant="h3">Send a message</Typography>
+              <Typography color="text.secondary" sx={{ mt: 1, mb: 2.5 }}>
+                Tell us what you need and we&apos;ll get back with clarity, not fluff.
+              </Typography>
 
-                  <TextField
-                    fullWidth
-                    label="Message"
-                    name="message"
-                    margin="normal"
-                    multiline
-                    rows={4}
-                    value={values.message}
-                    onChange={handleChange}
-                    error={touched.message && Boolean(errors.message)}
-                    helperText={touched.message && errors.message}
-                  />
-
-                  <Button
-                    type="submit"
-                    variant="contained"
-                    fullWidth
-                    disabled={loading}
-                    sx={{ mt: 3, py: 1.2 }}
-                  >
-                    {loading ? "Sending..." : "Send Message"}
-                  </Button>
-                </form>
-              )}
-            </Formik>
-          </Paper>
-        </motion.div>
+              <Formik
+                initialValues={{ email: "", message: "", name: "" }}
+                onSubmit={handleSubmit}
+                validationSchema={validationSchema}
+              >
+                {({ errors, handleChange, handleSubmit, touched, values }) => (
+                  <form ref={formRef} onSubmit={handleSubmit}>
+                    <TextField
+                      error={touched.name && Boolean(errors.name)}
+                      fullWidth
+                      helperText={touched.name && errors.name}
+                      label="Your Name"
+                      margin="normal"
+                      name="name"
+                      onChange={handleChange}
+                      value={values.name}
+                    />
+                    <TextField
+                      error={touched.email && Boolean(errors.email)}
+                      fullWidth
+                      helperText={touched.email && errors.email}
+                      label="Email Address"
+                      margin="normal"
+                      name="email"
+                      onChange={handleChange}
+                      value={values.email}
+                    />
+                    <TextField
+                      error={touched.message && Boolean(errors.message)}
+                      fullWidth
+                      helperText={touched.message && errors.message}
+                      label="Message"
+                      margin="normal"
+                      multiline
+                      name="message"
+                      onChange={handleChange}
+                      rows={5}
+                      value={values.message}
+                    />
+                    <Button
+                      disabled={loading}
+                      sx={{
+                        mt: 2.5,
+                        boxShadow: `0 18px 40px ${alpha(theme.palette.primary.main, 0.24)}`,
+                      }}
+                      type="submit"
+                      variant="contained"
+                    >
+                      {loading ? "Sending..." : "Send Message"}
+                    </Button>
+                  </form>
+                )}
+              </Formik>
+            </Box>
+          </Box>
+        </Paper>
       </Container>
 
       <Snackbar
-        open={toast.open}
+        anchorOrigin={{ horizontal: "center", vertical: "bottom" }}
         autoHideDuration={4000}
-        onClose={() => setToast({ ...toast, open: false })}
-        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        onClose={() => setToast((current) => ({ ...current, open: false }))}
+        open={toast.open}
       >
         <Alert severity={toast.severity} variant="filled">
           {toast.message}

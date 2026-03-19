@@ -1,60 +1,66 @@
-import React, { useState, useMemo } from "react";
-import { Routes, Route } from "react-router-dom";
+import React, { useMemo, useState } from "react";
+import { CssBaseline } from "@mui/material";
+import { ThemeProvider } from "@mui/material/styles";
+import { Route, Routes } from "react-router-dom";
 import MainLayout from "./layouts/MainLayout";
+import ProtectedRoute from "./components/ProtectedRoute";
 import Dashboard from "./pages/Dashboard";
 import Projects from "./pages/Projects";
+import Tasks from "./pages/Tasks";
 import ProjectDetails from "./pages/ProjectDetails";
 import Contact from "./pages/Contact";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import ProtectedRoute from "./components/ProtectedRoute";
-import { createTheme, ThemeProvider } from "@mui/material/styles";
+import { getAppTheme } from "./theme";
 
 function App() {
-  const [darkMode, setDarkMode] = useState(false);
+  const [colorMode, setColorMode] = useState("light");
 
-  const toggleDarkMode = () => setDarkMode(!darkMode);
-
-  const theme = useMemo(
-    () =>
-      createTheme({
-        palette: {
-          mode: darkMode ? "dark" : "light",
-          primary: { main: "#4f46e5" },
-          secondary: { main: "#f43f5e" },
-          background: {
-            default: darkMode ? "#1f2937" : "#f3f4f6",
-            paper: darkMode ? "#111827" : "#ffffff",
-          },
-        },
-        typography: { fontFamily: "'Roboto', sans-serif" },
-      }),
-    [darkMode]
-  );
+  const theme = useMemo(() => getAppTheme(colorMode), [colorMode]);
+  const handleToggleColorMode = () => {
+    setColorMode((currentMode) => (currentMode === "light" ? "dark" : "light"));
+  };
 
   return (
     <ThemeProvider theme={theme}>
+      <CssBaseline />
       <Routes>
         <Route
           path="/"
           element={
             <ProtectedRoute>
-              <MainLayout />
+              <MainLayout
+                colorMode={colorMode}
+                onToggleColorMode={handleToggleColorMode}
+              />
             </ProtectedRoute>
           }
         >
-          <Route index element={<Dashboard toggleDarkMode={toggleDarkMode} />} />
-          <Route
-            path="dashboard"
-            element={<Dashboard toggleDarkMode={toggleDarkMode} />}
-          />
+          <Route index element={<Dashboard />} />
+          <Route path="dashboard" element={<Dashboard />} />
           <Route path="projects" element={<Projects />} />
+          <Route path="tasks" element={<Tasks />} />
           <Route path="project/:id" element={<ProjectDetails />} />
           <Route path="contact" element={<Contact />} />
         </Route>
-
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+        <Route
+          path="/login"
+          element={
+            <Login
+              colorMode={colorMode}
+              onToggleColorMode={handleToggleColorMode}
+            />
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            <Register
+              colorMode={colorMode}
+              onToggleColorMode={handleToggleColorMode}
+            />
+          }
+        />
       </Routes>
     </ThemeProvider>
   );

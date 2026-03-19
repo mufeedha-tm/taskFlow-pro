@@ -1,15 +1,50 @@
 * {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
 }
 
 body {
-  font-family: Inter, sans-serif;
-  background-color: #f9fafb;
+  overflow-x: hidden;
+}
+
+body::before,
+body::after {
+  content: "";
+  inset: auto;
+  pointer-events: none;
+  position: fixed;
+  z-index: -1;
+}
+
+body::before {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.28), transparent 65%);
+  height: 32rem;
+  left: -8rem;
+  top: -10rem;
+  width: 32rem;
+}
+
+body::after {
+  background: radial-gradient(circle, rgba(255, 196, 122, 0.2), transparent 65%);
+  bottom: -12rem;
+  height: 26rem;
+  right: -8rem;
+  width: 26rem;
 }
 
 a {
-  text-decoration: none;
   color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
 }
